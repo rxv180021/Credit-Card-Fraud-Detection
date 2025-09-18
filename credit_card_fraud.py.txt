@@ -1,0 +1,70 @@
+import os
+import sys
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+DATA_PATH = "data/credit.csv"
+
+# Make sure data folder exists
+os.makedirs("data", exist_ok=True)
+
+# Check if CSV exists
+if not os.path.exists(DATA_PATH):
+    print(f"{DATA_PATH} not found. Generating fake dataset...")
+    # Generate fake dataset
+    n_samples = 1000
+    np.random.seed(42)
+    data = pd.DataFrame({
+        'Time': np.random.randint(0, 172792, size=n_samples),
+        'V1': np.random.randn(n_samples),
+        'V2': np.random.randn(n_samples),
+        'V3': np.random.randn(n_samples),
+        'V4': np.random.randn(n_samples),
+        'V5': np.random.randn(n_samples),
+        'V6': np.random.randn(n_samples),
+        'V7': np.random.randn(n_samples),
+        'V8': np.random.randn(n_samples),
+        'V9': np.random.randn(n_samples),
+        'V10': np.random.randn(n_samples),
+        'Amount': np.random.uniform(1, 2000, size=n_samples),
+        'Class': np.random.choice([0, 1], size=n_samples, p=[0.95, 0.05])
+    })
+    data.to_csv(DATA_PATH, index=False)
+    print("Fake credit.csv generated!")
+else:
+    data = pd.read_csv(DATA_PATH)
+    print(f"Loaded dataset from {DATA_PATH}")
+
+# Show basic info
+print(data.head())
+print(f"Dataset shape: {data.shape}")
+print(data.describe())
+
+# Number of fraud cases
+fraud = data[data['Class'] == 1]
+valid = data[data['Class'] == 0]
+print(f"Fraud Cases: {len(fraud)}")
+print(f"Valid Transactions: {len(valid)}")
+print(f"Fraud fraction: {len(fraud)/len(valid):.4f}")
+
+# Correlation heatmap
+corrmat = data.corr()
+plt.figure(figsize=(12, 9))
+sns.heatmap(corrmat, vmax=0.8, square=True)
+plt.show()
+
+# Split data
+X = data.drop(['Class'], axis=1).values
+Y = data['Class'].values
+xTrain, xTest, yTrain, yTest = train_test_split(X, Y, test_size=0.2, random_state=42)
+
+# Random Forest Classifier
+rfc = RandomForestClassifier()
+rfc.fit(xTrain, yTrain)
+yPred = rfc.predict(xTest)
+
+print("Random Forest prediction complete!")
