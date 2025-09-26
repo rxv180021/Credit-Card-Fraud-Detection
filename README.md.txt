@@ -1,7 +1,7 @@
 # Credit Card Fraud Detection
 
 A Python project demonstrating credit card fraud detection using a Random Forest Classifier.  
-The project can generate a **fake dataset** automatically if no CSV is provided, and also allows using a real dataset.
+The project can generate a fake dataset automatically if no CSV is provided, and also allows using a real dataset.
 
 ---
 
